@@ -1,5 +1,6 @@
 pandas
 scikit-learn
-openai
+google-generativeai
+pillow
 pytest
 python-dotenv

@@ -1,15 +1,19 @@
 import os
 import json
-from openai import OpenAI
+import google.generativeai as genai
 from .prompts import SYSTEM_PROMPT
 
 class DecisionEngine:
     def __init__(self):
-        self.api_key = os.getenv("OPENAI_API_KEY")
+        self.api_key = os.getenv("GEMINI_API_KEY")
         if self.api_key:
-            self.client = OpenAI(api_key=self.api_key)
+            genai.configure(api_key=self.api_key)
+            self.model = genai.GenerativeModel(
+                'gemini-1.5-flash',
+                system_instruction=SYSTEM_PROMPT
+            )
         else:
-            self.client = None
+            self.model = None
 
     def decide(self, signal: dict, evidence: list) -> dict:
         """
@@ -21,8 +25,8 @@ class DecisionEngine:
             "evidence": evidence
         }
 
-        if not self.client:
-            # Fallback for synthetic/local testing without API key
+        if not self.model:
+            # Fallback for local testing without API key
             action = "digest"
             if signal.get("user_context", {}).get("notifications_today", 0) > 10:
                 action = "mute"
@@ -32,23 +36,21 @@ class DecisionEngine:
             return {
                 "action": action,
                 "message_type": "unknown",
-                "reason": "Mocked decision due to missing OPENAI_API_KEY",
+                "reason": "Mocked decision due to missing GEMINI_API_KEY",
                 "confidence": 0.8,
                 "evidence_message_ids": "none"
             }
 
         try:
-            response = self.client.chat.completions.create(
-                model="gpt-4o",
-                messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": json.dumps(payload, indent=2)}
-                ],
-                response_format={ "type": "json_object" },
-                temperature=0
+            response = self.model.generate_content(
+                json.dumps(payload, indent=2),
+                generation_config={
+                    "response_mime_type": "application/json",
+                    "temperature": 0.0
+                }
             )
             
-            result = json.loads(response.choices[0].message.content)
+            result = json.loads(response.text)
             
             # Ensure strict adherence to output schema
             action = result.get("action")

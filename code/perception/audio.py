@@ -1,41 +1,35 @@
 import os
-from openai import OpenAI
+import google.generativeai as genai
 
 def process_audio(file_path: str) -> dict:
     """
-    Process audio using Whisper model to transcribe voice notes.
+    Process audio using Gemini 1.5 Flash to transcribe voice notes.
     """
     if not os.path.exists(file_path):
         return {"text": "", "media_type": "voice", "category": "unknown"}
 
-    # Mock response for synthetic data to avoid API errors with fake audio
-    with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
-        content = f.read()
-        if "mock audio content" in content:
-            return {
-                "text": "Synthetic mock transcription: Hi, please call me back when you get this.",
-                "media_type": "voice",
-                "category": "personal"
-            }
-
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        print(f"Warning: OPENAI_API_KEY not set. Mocking audio perception for {file_path}")
+        print(f"Warning: GEMINI_API_KEY not set. Mocking audio perception for {file_path}")
         return {"text": "Mocked audio transcription", "media_type": "voice", "category": "unknown"}
 
     try:
-        client = OpenAI(api_key=api_key)
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel('gemini-1.5-flash')
         
-        with open(file_path, "rb") as audio_file:
-            transcription = client.audio.transcriptions.create(
-                model="whisper-1", 
-                file=audio_file
-            )
+        # Upload the audio file to the Gemini File API
+        audio_file = genai.upload_file(file_path)
+        
+        prompt = "Transcribe this audio file."
+        response = model.generate_content([prompt, audio_file])
+        
+        # Clean up the file from Google's servers
+        genai.delete_file(audio_file.name)
         
         return {
-            "text": transcription.text,
+            "text": response.text.strip(),
             "media_type": "voice",
-            "category": "unknown" # category could be assigned later by decision engine
+            "category": "unknown"
         }
     except Exception as e:
         print(f"Error processing audio {file_path}: {e}")
