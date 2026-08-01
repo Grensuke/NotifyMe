@@ -1,0 +1,5 @@
+pandas
+scikit-learn
+openai
+pytest
+python-dotenv
