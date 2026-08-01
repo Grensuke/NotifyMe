@@ -18,7 +18,7 @@ def process_image(file_path: str) -> dict:
 
     try:
         genai.configure(api_key=api_key)
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        model = genai.GenerativeModel('gemini-3.5-flash')
         
         img = Image.open(file_path)
         prompt = "Extract any text from this image (OCR) and categorize it as one of: payment, event, promotion, scam, meme, unknown. Output exactly in JSON format: {\"text\": \"extracted text\", \"category\": \"chosen category\"}"

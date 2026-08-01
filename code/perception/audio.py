@@ -15,7 +15,7 @@ def process_audio(file_path: str) -> dict:
 
     try:
         genai.configure(api_key=api_key)
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        model = genai.GenerativeModel('gemini-3.5-flash')
         
         # Upload the audio file to the Gemini File API
         audio_file = genai.upload_file(file_path)

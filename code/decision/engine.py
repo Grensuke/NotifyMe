@@ -9,7 +9,7 @@ class DecisionEngine:
         if self.api_key:
             genai.configure(api_key=self.api_key)
             self.model = genai.GenerativeModel(
-                'gemini-1.5-flash',
+                'gemini-3.5-flash',
                 system_instruction=SYSTEM_PROMPT
             )
         else:
