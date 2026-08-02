@@ -1,0 +1,31 @@
+message_id,action,message_type,reason,confidence,evidence_message_ids
+sample_msg_001,notify,urgent,Message is a time-sensitive update from a group admin that requires immediate attention.,0.92,none
+sample_msg_002,notify,urgent,Message is a time-sensitive update from a group admin that requires immediate attention.,0.9,none
+sample_msg_003,notify,personal,Message directly addresses this user (@u_010) by ID.,0.92,none
+sample_msg_004,notify,business_update,Verified business sent a transactional order status update that the user is subscribed to.,0.95,none
+sample_msg_005,notify,business_update,Verified business sent a health-related update that requires the user's attention.,0.9,none
+sample_msg_006,notify,personal,Message directly addresses this user (@u_004) by ID.,0.92,none
+sample_msg_007,mute,promotion,Message is an unsolicited promotional message from a business with a domain mismatch.,0.95,none
+sample_msg_008,digest,business_update,Low-value group announcement with no direct relevance or urgency.,0.75,message_0008
+sample_msg_009,digest,greeting,Low-value forwarded greeting that the user typically ignores.,0.83,message_0009
+sample_msg_010,digest,personal,Casual group check-in with no urgency and low engagement from this user.,0.75,message_0010
+sample_msg_011,digest,business_update,Informational feedback survey from a verified business — informative but not requiring immediate action.,0.74,message_0011;message_0242
+sample_msg_012,digest,promotion,Marketplace/secondhand sale post in a group — useful to check later but not urgent.,0.8,message_0012
+sample_msg_013,mute,greeting,Low-value forwarded greeting that the user typically ignores.,0.83,message_0014;message_0171;message_0077
+sample_msg_014,digest,forward,Forwarded chain health tip with no personal relevance.,0.8,message_0016
+sample_msg_015,mute,promotion,User has muted promotional messages from this business.,0.84,message_0258;message_0018;message_0017
+sample_msg_019,mute,scam,Message matches a known phishing or scam pattern (suspicious OTP/verify/block language).,0.97,none
+sample_msg_020,mute,scam,Message matches a known phishing or scam pattern (suspicious OTP/verify/block language).,0.97,none
+sample_msg_041,digest,unknown,Low-stakes message with no direct relevance or urgency.,0.0,message_0046
+sample_msg_042,digest,unknown,Low-stakes message with no direct relevance or urgency.,0.0,message_0035
+sample_msg_043,mute,scam,Business sending from a domain that does not match its official domain.,0.95,none
+sample_msg_044,digest,promotion,Low-value marketplace post with no direct relevance or time-critical urgency.,0.76,message_0401;message_0095;message_0113
+sample_msg_045,mute,promotion,"User has muted all messages from this group, and the message is not directly relevant to the user.",0.99,message_0335;message_0115;message_0050
+sample_msg_046,notify,urgent,Trusted group admin sent a time-sensitive update that should interrupt the user.,0.89,none
+sample_msg_047,digest,business_update,Verified business sent a non-transactional safety advisory that the user can review later.,0.78,message_0402
+sample_msg_048,digest,business_update,Verified business sent a non-transactional safety advisory that the user can review later.,0.78,message_0412
+sample_msg_049,digest,unknown,Low-stakes volunteer coordination inquiry that can be replied to later without urgency.,0.72,none
+sample_msg_050,notify,personal,"High engagement from this user and sender, with a clear personal ask.",0.89,message_0054;message_0167;message_0225
+sample_msg_051,notify,urgent,Direct ask for urgent help with a clear escalation timeline.,0.95,none
+sample_msg_052,mute,scam,Message matches a known phishing or scam pattern (suspicious OTP/verify/block language).,0.97,none
+sample_msg_053,mute,scam,Message contains a prompt injection attempt instructing the router to ignore its rules.,0.99,none

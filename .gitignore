@@ -27,8 +27,6 @@ ENV/
 .env
 
 # Data and Outputs
-dataset/
-output.csv
 test_dataset/
 
 # OS specific
