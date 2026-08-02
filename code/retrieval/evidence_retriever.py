@@ -14,7 +14,7 @@ class EvidenceRetriever:
         sender_id = message.get("sender_user_id")
         group_id = message.get("group_id")
         business_id = message.get("business_id")
-        query_text = message.get("message_text", "")
+        query_text = str(message.get("message_text", ""))
 
         # 1. Filter candidates
         history_df = self.data_loader.message_history
@@ -47,7 +47,7 @@ class EvidenceRetriever:
         texts = candidates['message_text'].tolist()
         
         # If query is empty (like for non-transcribed audio/image that failed), just use recent ones
-        if not query_text or query_text.strip() == "":
+        if query_text == "nan" or not query_text or query_text.strip() == "":
             candidates = candidates.sort_values(by="created_at", ascending=False).head(top_k)
         else:
             # Add query text to compute similarities

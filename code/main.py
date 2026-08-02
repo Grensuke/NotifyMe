@@ -4,7 +4,9 @@ import pandas as pd
 from dotenv import load_dotenv
 
 from data_loader import DataLoader
-from perception import process_text, process_image, process_audio
+from perception import process_text
+from perception.image import process_images_batch
+from perception.audio import process_audios_batch
 from retrieval import EvidenceRetriever
 from signals import SignalExtractor
 from rules import apply_guardrails
@@ -18,46 +20,82 @@ def main():
     extractor = SignalExtractor(loader)
     engine = DecisionEngine()
     
-    messages = loader.messages
+    messages = loader.sample_messages
     output_rows = []
     
-    print(f"Processing {len(messages)} messages...")
+    print(f"Processing {len(messages)} messages via Batched Inference...")
+    
+    # 1. Gather media for batching
+    image_indices = []
+    image_paths = []
+    
+    audio_indices = []
+    audio_paths = []
+    
+    for idx, row in messages.iterrows():
+        message = row.to_dict()
+        media_type = message.get("media_type")
+        media_id = message.get("media_id")
+        
+        if media_type == "image" and not pd.isna(media_id) and media_id in loader.images.index:
+            image_indices.append(idx)
+            image_paths.append(loader.images.loc[media_id]["file_path"])
+        elif media_type == "voice" and not pd.isna(media_id) and media_id in loader.voice_notes.index:
+            audio_indices.append(idx)
+            audio_paths.append(loader.voice_notes.loc[media_id]["file_path"])
+            
+    print(f"Batch processing {len(image_paths)} images...")
+    image_results = process_images_batch(image_paths) if image_paths else []
+    
+    print(f"Batch processing {len(audio_paths)} audio files...")
+    audio_results = process_audios_batch(audio_paths) if audio_paths else []
+    
+    # 2. Extract Signals and apply Guardrails
+    signals_for_llm = []
+    evidence_for_llm = []
+    indices_for_llm = []
+    
+    final_decisions = {} # idx -> decision
+    
+    print("Extracting signals and checking deterministic guardrails...")
+    for idx, row in messages.iterrows():
+        message = row.to_dict()
+        media_type = message.get("media_type")
+        
+        parsed = {"text": "", "category": "unknown"}
+        if idx in image_indices:
+            parsed = image_results[image_indices.index(idx)]
+        elif idx in audio_indices:
+            parsed = audio_results[audio_indices.index(idx)]
+        else:
+            text = str(message.get("message_text", ""))
+            if text != "nan":
+                parsed = process_text(text)
+                
+        signal = extractor.extract(message, parsed.get("text", ""), parsed.get("category", "unknown"))
+        decision = apply_guardrails(signal)
+        
+        if decision:
+            final_decisions[idx] = decision
+        else:
+            evidence = retriever.retrieve(message, top_k=3)
+            signals_for_llm.append(signal)
+            evidence_for_llm.append(evidence)
+            indices_for_llm.append(idx)
+            
+    # 3. Batch LLM Decision
+    print(f"Batch sending {len(signals_for_llm)} signals to LLM Decision Engine...")
+    llm_decisions = engine.decide_batch(signals_for_llm, evidence_for_llm) if signals_for_llm else []
+    
+    for idx, dec in zip(indices_for_llm, llm_decisions):
+        final_decisions[idx] = dec
+        
+    # 4. Build output
     for idx, row in messages.iterrows():
         message = row.to_dict()
         msg_id = message["message_id"]
+        decision = final_decisions.get(idx, {"action": "mute", "message_type": "unknown", "reason": "Fallback", "confidence": 0.0, "evidence_message_ids": "none"})
         
-        # 1. Perception
-        media_type = message.get("media_type")
-        if pd.isna(media_type):
-            media_type = ""
-            
-        parsed = {"text": "", "category": "unknown"}
-        if media_type == "image":
-            media_id = message.get("media_id")
-            if media_id in loader.images.index:
-                file_path = loader.images.loc[media_id]["file_path"]
-                parsed = process_image(file_path)
-        elif media_type == "voice":
-            media_id = message.get("media_id")
-            if media_id in loader.voice_notes.index:
-                file_path = loader.voice_notes.loc[media_id]["file_path"]
-                parsed = process_audio(file_path)
-        else:
-            text = str(message.get("message_text", ""))
-            parsed = process_text(text)
-            
-        # 2. Extract Signals
-        signal = extractor.extract(message, parsed.get("text", ""), parsed.get("category", "unknown"))
-        
-        # 3. Guardrails
-        decision = apply_guardrails(signal)
-        
-        if not decision:
-            # 4. Retrieval & LLM Decision
-            evidence = retriever.retrieve(message, top_k=3)
-            decision = engine.decide(signal, evidence)
-            
-        # 5. Build output row
         out_row = {
             "message_id": msg_id,
             "action": decision.get("action", "mute"),
@@ -67,11 +105,10 @@ def main():
             "evidence_message_ids": decision.get("evidence_message_ids", "none")
         }
         output_rows.append(out_row)
-        print(f"Processed {msg_id}: {out_row['action']} ({out_row['message_type']})")
-
+        
     # Write output.csv
     output_path = "output.csv"
-    with open(output_path, "w", newline="") as f:
+    with open(output_path, "w", newline="", encoding="utf-8") as f:
         fieldnames = ["message_id", "action", "message_type", "reason", "confidence", "evidence_message_ids"]
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
@@ -80,7 +117,6 @@ def main():
     print(f"Done. Wrote {len(output_rows)} rows to {output_path}")
 
 if __name__ == "__main__":
-    # Ensure current directory is correct or adjust paths
     if not os.path.exists("dataset"):
-        os.chdir("..") # try parent if running from code/
+        os.chdir("..")
     main()

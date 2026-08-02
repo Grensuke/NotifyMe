@@ -1,47 +1,43 @@
 import os
-import time
-import google.generativeai as genai
-from google.api_core.exceptions import ResourceExhausted
+from groq import Groq
 
 def process_audio(file_path: str) -> dict:
-    """
-    Process audio using Gemini 1.5 Flash to transcribe voice notes.
-    """
-    if not os.path.exists(file_path):
-        return {"text": "", "media_type": "voice", "category": "unknown"}
+    return process_audios_batch([file_path])[0]
 
-    api_key = os.getenv("GEMINI_API_KEY")
+def process_audios_batch(file_paths: list[str]) -> list[dict]:
+    """
+    Process multiple audios using Groq's Whisper API.
+    """
+    if not file_paths:
+        return []
+
+    api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
-        print(f"Warning: GEMINI_API_KEY not set. Mocking audio perception for {file_path}")
-        return {"text": "Mocked audio transcription", "media_type": "voice", "category": "unknown"}
+        print("Warning: GROQ_API_KEY not set. Mocking audio perception.")
+        return [{"text": "Mocked audio transcription", "media_type": "voice", "category": "unknown"} for _ in file_paths]
 
-    genai.configure(api_key=api_key)
-    model = genai.GenerativeModel('gemini-3.5-flash')
+    client = Groq(api_key=api_key)
+    results = []
     
-    max_retries = 10
-    retry_delay = 20
-
-    for attempt in range(max_retries):
+    for file_path in file_paths:
+        if not os.path.exists(file_path):
+            results.append({"text": "", "media_type": "voice", "category": "unknown"})
+            continue
+            
         try:
-            # Upload the audio file to the Gemini File API
-            audio_file = genai.upload_file(file_path)
+            with open(file_path, "rb") as file:
+                transcription = client.audio.transcriptions.create(
+                  file=(os.path.basename(file_path), file.read()),
+                  model="whisper-large-v3",
+                )
             
-            prompt = "Transcribe this audio file."
-            response = model.generate_content([prompt, audio_file])
-            
-            # Clean up the file from Google's servers
-            genai.delete_file(audio_file.name)
-            
-            return {
-                "text": response.text.strip(),
+            results.append({
+                "text": transcription.text.strip(),
                 "media_type": "voice",
                 "category": "unknown"
-            }
-        except ResourceExhausted as e:
-            print(f"Rate limited processing audio. Waiting {retry_delay} seconds... (Attempt {attempt+1}/{max_retries})")
-            time.sleep(retry_delay)
+            })
         except Exception as e:
             print(f"Error processing audio {file_path}: {e}")
-            return {"text": "", "media_type": "voice", "category": "unknown"}
-
-    return {"text": "", "media_type": "voice", "category": "unknown"}
+            results.append({"text": "", "media_type": "voice", "category": "unknown"})
+                
+    return results
