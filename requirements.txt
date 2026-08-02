@@ -1,6 +1,6 @@
+groq
 pandas
 scikit-learn
-google-generativeai
 pillow
 pytest
 python-dotenv

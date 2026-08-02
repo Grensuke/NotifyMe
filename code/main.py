@@ -20,7 +20,7 @@ def main():
     extractor = SignalExtractor(loader)
     engine = DecisionEngine()
     
-    messages = loader.sample_messages
+    messages = loader.messages  # Full dataset for submission (use loader.sample_messages for local eval)
     output_rows = []
     
     print(f"Processing {len(messages)} messages via Batched Inference...")
