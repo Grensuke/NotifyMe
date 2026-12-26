@@ -22,6 +22,7 @@ jobs:
       - run: python code/evaluation/main.py
       - run: python code/main.py --mode offline --output .runtime/output.csv
       - run: npm ci --prefix frontend
+      - run: npm test --prefix frontend
       - run: npm run build --prefix frontend
       - run: docker compose config --quiet
       - run: test -s NotifyMe.html
