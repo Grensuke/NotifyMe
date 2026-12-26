@@ -105,6 +105,8 @@ The last command refreshes the recorded frontend snapshot. Rebuild the frontend 
 
 Copy the settings in [.env.example](.env.example) to a private `.env` and set `GROQ_API_KEY`. To enable custom live requests through the local server, also set `NOTIFYME_LIVE=1` and restart it. The recorded inbox remains offline. Live requests can consume credits and send message text, attachments, signals and selected history to Groq. Use only authorized inputs.
 
+The opt-in smoke check uses the key directly. It tests each configured routing model separately, then uploads a generated PNG and a synthesized English WAV through FastAPI in a separate process with fictional profiles and temporary SQLite storage. It checks the extracted phrases, the expected **Mute** and **Notify** decisions and the metadata-only history. Failures return a nonzero exit code. Speech generation uses Windows PowerShell and System.Speech, macOS `say`, or Linux `espeak-ng` with an English voice. CI uses simulated responses and needs no API key.
+
 ```sh
 # Generated sample payloads only
 python code/evaluation/smoke.py
