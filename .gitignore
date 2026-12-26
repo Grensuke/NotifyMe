@@ -4,10 +4,8 @@ __pycache__/
 *$py.class
 *.so
 .Python
-env/
 build/
 develop-eggs/
-dist/
 downloads/
 eggs/
 .eggs/
@@ -22,6 +20,7 @@ var/
 
 # Virtual Environment
 venv/
+.venv/
 env/
 ENV/
 .env
@@ -32,8 +31,10 @@ test_dataset/
 # OS specific
 .DS_Store
 Thumbs.db
-.venv/
 .pytest_cache/
+.ruff_cache/
+
+# Local exports and generated frontend files
 *.zip
 interview_qa.md
 node_modules/
@@ -42,4 +43,3 @@ node_modules/
 benchmarks/runs/
 NotifyMe.html
 frontend/public/demo.json
-.ruff_cache/
