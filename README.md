@@ -1,10 +1,14 @@
 # NotifyMe
 
-**Which messages deserve an interruption?** NotifyMe routes WhatsApp-style messages to **notify**, **digest** or **mute**. It combines recipient preferences, prior interactions, safety rules and optional model inference. A React dashboard lets you inspect each decision and try the same message with different recipients.
+[**Try NotifyMe**](https://grensuke.github.io/NotifyMe/) · [28-second walkthrough (MP4)](https://raw.githubusercontent.com/Grensuke/NotifyMe/main/docs/notifyme.mp4) · [How it works](docs/architecture.md) · [Benchmarks](benchmarks/README.md)
 
-![The same shopping offer is muted for a recipient who opted out and saved for a subscriber's digest](docs/routing.svg)
+**Should a muted group still get your attention when someone asks you to pick up the keys?** NotifyMe checks who was mentioned, how they responded to similar messages and which notifications they opted out of. It decides whether to **notify**, save for a **digest** or **mute** the message.
 
-[Quick start](#quick-start) · [Portfolio demo](#portfolio-demo) · [One-minute walkthrough](docs/demo.md) · [Architecture](docs/architecture.md) · [Benchmark results](benchmarks/README.md) · [Challenge specification](problem_statement.md)
+[![Illustrated preview of the fictional morning brief with three priority messages](docs/briefing.jpg)](https://grensuke.github.io/NotifyMe/)
+
+In the [interactive demo](https://grensuke.github.io/NotifyMe/), choose **Compare → Direct mention**. Only the person asked to pick up the keys gets an alert. Then try **Suspicious link**. Both recipients get the same protection. The demo uses eight fictional messages and recorded offline decisions.
+
+[Quick start](#quick-start) · [Build the demo](#portfolio-demo) · [Walkthrough](docs/demo.md) · [Challenge specification](problem_statement.md)
 
 Built for the HackerRank Orchestrate notification routing challenge and expanded into an interactive project. It works on CSV records and simulated inputs. It does not connect to WhatsApp or change device settings.
 
@@ -112,7 +116,7 @@ python code/main.py --output .runtime/live.csv
 python code/main.py
 ```
 
-The original root `output.csv` contains 110 historical predictions. Its IDs have zero overlap with the 30 examples in `dataset/sample_messages.csv`. Those examples are excluded from inference and scoring. The original 93% claim cannot be verified from the checked-in submission.
+The original root `output.csv` contains 110 historical predictions. Its IDs have zero overlap with the 30 examples in `dataset/sample_messages.csv`. Those examples are excluded from inference and scoring.
 
 ### API
 

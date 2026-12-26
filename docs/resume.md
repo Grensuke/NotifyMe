@@ -2,6 +2,8 @@
 
 **NotifyMe — Personalized Notification Router**
 
+[Live demo](https://grensuke.github.io/NotifyMe/) · [Source code](https://github.com/Grensuke/NotifyMe)
+
 Python · FastAPI · React · TypeScript · scikit-learn · SQLite · Groq
 
 - Built a notification router for text, images and voice notes with OCR, Whisper transcription and TF-IDF retrieval over 412 historical messages.

@@ -1,11 +1,12 @@
 # One-minute walkthrough
 
+[Launch the public demo](https://grensuke.github.io/NotifyMe/) · [Download the 28-second illustrated walkthrough](https://raw.githubusercontent.com/Grensuke/NotifyMe/main/docs/notifyme.mp4)
+
 ## Fictional portfolio demo
 
 Open the [portfolio build](../README.md#portfolio-demo). Start with the family message and select **Why now?** to show how a direct mention cuts through a muted group. Then open Kabir’s pickup request and expand **Decision details** to show the earlier reply. Finish with **Compare → Shopping offer**. One recipient opted out of promotions and the other gets a digest. Switch to **Suspicious link** to show where the same safety rule applies to both.
 
 ## Full local dashboard
-
 1. In **Briefing → Priority**, open **Why now?** under **Contact 046**. The payment worker needs attention within 20 minutes. Expand **Decision details** to see the prior reply rate and the rule that ran before retrieval.
 2. Search for **msg_103**. Open **Why now? → Decision details** and expand the cited match. Explain how TF-IDF retrieves a similar request and why a previous reply affects delivery. Bookmark the message and find it in **Saved**.
 3. Open **Compare → Shopping offer**. The recipient who opted out gets **Mute**. The second recipient gets **Digest**. Choose **Suspicious link** to show that the credential request stays muted for both.
