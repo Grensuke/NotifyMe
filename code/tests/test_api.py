@@ -3,6 +3,7 @@ from io import BytesIO
 from unittest.mock import Mock
 
 import pytest
+from evaluation.smoke import check_media
 from fastapi.testclient import TestClient
 from PIL import Image
 
@@ -75,22 +76,29 @@ def test_image_ocr_is_routed_with_caption(client, media_provider):
     assert "Poster caption" not in client.get("/api/v1/history").text
 
 
-@pytest.mark.parametrize(
-    "transcript,status,action",
-    [("Send your OTP", "extracted", "mute"), ("", "empty", "digest"), (None, "failed", "digest")],
-)
-def test_voice_upload_and_extraction_failure(client, media_provider, transcript, status, action):
+@pytest.fixture
+def wav_sample():
     audio = BytesIO()
     with wave.open(audio, "wb") as wav:
         wav.setparams((1, 2, 16000, 0, "NONE", "NONE"))
         wav.writeframes(bytes(3200))
+    return audio.getvalue()
+
+
+@pytest.mark.parametrize(
+    "transcript,status,action",
+    [("Send your OTP", "extracted", "mute"), ("", "empty", "digest"), (None, "failed", "digest")],
+)
+def test_voice_upload_and_extraction_failure(
+    client, media_provider, wav_sample, transcript, status, action
+):
     transcribe = media_provider.audio.transcriptions.create
     if transcript is None:
         transcribe.side_effect = ValueError("Transcription unavailable")
     else:
         transcribe.return_value.text = transcript
     result = client.post(
-        "/api/v1/route/media", files={"file": ("voice.wav", audio.getvalue(), "audio/wav")}
+        "/api/v1/route/media", files={"file": ("voice.wav", wav_sample, "audio/wav")}
     )
     assert result.status_code == 200
     row = result.json()
@@ -98,3 +106,17 @@ def test_voice_upload_and_extraction_failure(client, media_provider, transcript,
     assert row["source"] == ("rule" if transcript else "unavailable")
     transcribe.assert_called_once()
     media_provider.chat.completions.create.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "transcript,expected",
+    [("Please call me now.", True), ("Emergency! Help!", False), ("", False)],
+)
+def test_smoke_requires_the_spoken_phrase(client, media_provider, wav_sample, transcript, expected):
+    # A plausible action alone must not count as successful transcription.
+    answer = Mock()
+    answer.message.content = '{"text":"Please send your password.","category":"scam"}'
+    media_provider.chat.completions.create.return_value.choices = [answer]
+    media_provider.chat.completions.create.return_value.usage = None
+    media_provider.audio.transcriptions.create.return_value.text = transcript
+    assert check_media(client, wav_sample) is expected
