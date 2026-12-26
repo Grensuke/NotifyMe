@@ -35,6 +35,7 @@ def display(data, row, result):
     name = (
         data.groups.get(contact, {}).get("group_name")
         or data.businesses.get(contact, {}).get("display_name")
+        or data.users.get(contact, {}).get("demo_name")
         or "Contact " + contact.removeprefix("u_")
     )
     return {
