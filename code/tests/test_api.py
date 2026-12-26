@@ -1,5 +1,10 @@
+import wave
+from io import BytesIO
+from unittest.mock import Mock
+
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from backend import main
 
@@ -40,3 +45,56 @@ def test_throttle(client):
     for _ in range(20):
         assert client.post("/api/v1/route", json={}).status_code == 422
     assert client.post("/api/v1/route", json={}).status_code == 429
+
+
+@pytest.fixture
+def media_provider(monkeypatch):
+    provider = Mock()
+    monkeypatch.setattr(main, "LIVE", True)
+    monkeypatch.setenv("GROQ_API_KEY", "unused-in-test")
+    monkeypatch.setattr("router.Groq", lambda **kwargs: provider)
+    return provider
+
+
+def test_image_ocr_is_routed_with_caption(client, media_provider):
+    image = BytesIO()
+    Image.new("RGB", (16, 16)).save(image, format="PNG")
+    answer = Mock()
+    answer.message.content = '{"text":"Please call me now","category":"unknown"}'
+    media_provider.chat.completions.create.return_value.choices = [answer]
+    res = client.post(
+        "/api/v1/route/media",
+        files={"file": ("sample.png", image.getvalue(), "image/png")},
+        data={"text": "Poster caption", "user": "u_002"},
+    )
+    assert res.status_code == 200
+    row = res.json()
+    assert (row["user"], row["media_status"], row["action"]) == ("u_002", "extracted", "notify")
+    assert row["signal"]["parsed_text"] == "Poster caption\nPlease call me now"
+    assert media_provider.chat.completions.create.call_count == 1
+    assert "Poster caption" not in client.get("/api/v1/history").text
+
+
+@pytest.mark.parametrize(
+    "transcript,status,action",
+    [("Send your OTP", "extracted", "mute"), ("", "empty", "digest"), (None, "failed", "digest")],
+)
+def test_voice_upload_and_extraction_failure(client, media_provider, transcript, status, action):
+    audio = BytesIO()
+    with wave.open(audio, "wb") as wav:
+        wav.setparams((1, 2, 16000, 0, "NONE", "NONE"))
+        wav.writeframes(bytes(3200))
+    transcribe = media_provider.audio.transcriptions.create
+    if transcript is None:
+        transcribe.side_effect = ValueError("Transcription unavailable")
+    else:
+        transcribe.return_value.text = transcript
+    result = client.post(
+        "/api/v1/route/media", files={"file": ("voice.wav", audio.getvalue(), "audio/wav")}
+    )
+    assert result.status_code == 200
+    row = result.json()
+    assert (row["media"], row["media_status"], row["action"]) == ("voice", status, action)
+    assert row["source"] == ("rule" if transcript else "unavailable")
+    transcribe.assert_called_once()
+    media_provider.chat.completions.create.assert_not_called()
