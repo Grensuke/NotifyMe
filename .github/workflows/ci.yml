@@ -26,3 +26,14 @@ jobs:
       - run: npm run build --prefix frontend
       - run: docker compose config --quiet
       - run: test -s NotifyMe.html
+      - name: Start the offline container
+        run: docker compose up --build --wait --wait-timeout 120
+        env:
+          NOTIFYME_LIVE: "0"
+          GROQ_API_KEY: ""
+      - name: Check the packaged dashboard, router and SQLite store
+        run: python scripts/check_demo.py
+      - if: failure()
+        run: docker compose logs --tail=60
+      - if: always()
+        run: docker compose down
