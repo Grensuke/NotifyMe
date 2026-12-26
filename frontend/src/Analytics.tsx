@@ -72,9 +72,11 @@ function Stats({ rows, choose }: { rows: Row[]; choose: (k: Filter) => void }) {
 export function Analytics({
   rows,
   choose,
+  fictional,
 }: {
   rows: Row[];
   choose: (key: Filter) => void;
+  fictional?: boolean;
 }) {
   const by = (label: string, field: (r: Row) => string) => (
     <section className="panel" key={label}>
@@ -109,9 +111,9 @@ export function Analytics({
           {by("Input format", (r) => r.media)}
           {by("Decision source", (r) => r.source)}
           <p className="metadata">
-            Recorded offline results. Images use captions only. Voice notes have
-            no transcript in this run. Counts describe predictions, not
-            accuracy.
+            {fictional
+              ? "The offline router processed eight fictional text messages. These counts describe the demo inbox."
+              : "Recorded offline results. Images use captions only. Voice notes have no transcript in this run. Counts describe predictions, not accuracy."}
           </p>
         </div>
       </div>

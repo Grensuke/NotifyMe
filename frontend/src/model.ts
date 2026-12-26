@@ -37,6 +37,7 @@ export type Row = {
   evidence_message_ids: string;
 };
 export type Demo = {
+  fictional?: boolean;
   messages: Row[];
   examples: { name: string; contact: string; text: string; results: Row[] }[];
 };

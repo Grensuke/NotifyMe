@@ -40,7 +40,13 @@ export function Stamp({ row }: { row: Row }) {
   if (row.signal.conversation === "personal")
     return (
       <span className={"stamp letter tone-" + (tone % 4)} aria-hidden="true">
-        {row.name.replace("Contact ", "").slice(-2)}
+        {row.name.startsWith("Contact ")
+          ? row.name.slice(-2)
+          : row.name
+              .split(" ")
+              .map((word) => word[0])
+              .join("")
+              .slice(0, 2)}
       </span>
     );
   const Icon = /bank|chase|express|razorpay/i.test(row.name)

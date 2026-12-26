@@ -24,6 +24,8 @@ jobs:
       - run: npm ci --prefix frontend
       - run: npm test --prefix frontend
       - run: npm run build --prefix frontend
+      - name: Build the fictional portfolio demo separately
+        run: python -m backend.portfolio
       - run: docker compose config --quiet
       - run: test -s NotifyMe.html
       - name: Start the offline container

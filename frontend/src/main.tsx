@@ -44,8 +44,13 @@ function Dashboard({ demo, mode }: { demo: Demo; mode: Mode }) {
   const rows = demo.messages;
   const validIds = (v: unknown) =>
     Array.isArray(v) && v.every((id) => rows.some((r) => r.message_id === id));
-  const [read, setRead] = usePreference<string[]>("read", [], validIds);
-  const [saved, setSaved] = usePreference<string[]>("saved", [], validIds);
+  const scope = demo.fictional ? "portfolio." : "";
+  const [read, setRead] = usePreference<string[]>(scope + "read", [], validIds);
+  const [saved, setSaved] = usePreference<string[]>(
+    scope + "saved",
+    [],
+    validIds,
+  );
   const [dark, setDark] = usePreference(
     "dark",
     matchMedia("(prefers-color-scheme: dark)").matches,
@@ -59,7 +64,9 @@ function Dashboard({ demo, mode }: { demo: Demo; mode: Mode }) {
   ).length;
   const mast = {
     Briefing: [
-      dateLabel(rows[0].created, true),
+      demo.fictional
+        ? "Fictional inbox · 31 July"
+        : dateLabel(rows[0].created, true),
       dark ? "Evening brief" : "Morning brief",
       remaining
         ? remaining +
@@ -158,6 +165,7 @@ function Dashboard({ demo, mode }: { demo: Demo; mode: Mode }) {
       <main>
         {page === "Analytics" ? (
           <Analytics
+            fictional={demo.fictional}
             rows={rows}
             choose={(k) => {
               choose(k);
@@ -191,7 +199,10 @@ function Dashboard({ demo, mode }: { demo: Demo; mode: Mode }) {
         )}
       </main>
       <footer className="foot">
-        <span>Sample inbox · {rows.length} messages</span>
+        <span>
+          {demo.fictional ? "Fictional inbox" : "Sample inbox"} · {rows.length}{" "}
+          messages
+        </span>
         <span className="footnote" role="status">
           {page === "Compare"
             ? scenario === "Custom"
