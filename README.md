@@ -32,9 +32,10 @@ python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
 ### What to try
 
-- Select **Simulator → Shopping offer** and switch recipients. One opted out. The other gets a digest.
-- Search the inbox for **msg_103**. Expand the historical match to see how a previous reply informed the decision.
-- Inspect **Analytics** to explore the 87 text messages, 15 images and 8 voice notes. Offline results use captions and metadata only. Live mode can extract image text and transcribe audio.
+- Open **Briefing** and choose **Why now?** to see why a message took priority. Search for **msg_103** and expand **Decision details** to see the reply history.
+- Bookmark a message and open **Saved**. The browser remembers saved and read message IDs and your theme choice. The inbox covers multiple recipients in the recorded dataset.
+- Select **Compare → Shopping offer** to see the same offer muted for one recipient and queued for the other. On the server, **Custom** compares your text for both recipients. Live attachments are routed for one selected recipient.
+- Open **Analytics** with the chart icon to explore 87 text messages, 15 images and 8 voice notes. Offline results use captions and metadata only. Live mode can extract image text and transcribe audio.
 
 ## Evaluation
 
