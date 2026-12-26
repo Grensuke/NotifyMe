@@ -1,0 +1,17 @@
+user_id,group_id,query,relevant_pattern
+u_011,group_002,When will the tap pressure recover?,water pressure
+u_011,group_002,Will the entrance close for repairs?,main gate
+u_011,group_002,Does the office accept maintenance payments?,maintenance
+u_009,group_005,Wallet identity check requested,KYC
+u_009,group_005,Chair for sale with a discount,recliner
+u_001,group_001,Did you finish dinner?,dinner
+u_001,group_001,Has the clinic changed its hours?,clinic
+u_032,group_005,Is the denim coat available?,jacket
+u_032,group_005,What fabric is the kurta made from?,kurta
+u_006,group_003,What time is Route B departing?,route b
+u_006,group_003,Can you send the worksheet solutions?,worksheet
+u_010,group_004,Has the file transfer finished?,upload
+u_010,group_004,Prod review call time,prod review
+u_010,group_004,Retrying payment job,payment worker
+u_011,group_011,Penalty for my entry card,access card
+u_033,group_005,Is there a discount on the recliner?,recliner

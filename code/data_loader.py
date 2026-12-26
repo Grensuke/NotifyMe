@@ -1,54 +1,66 @@
-import os
+from pathlib import Path
+
 import pandas as pd
 
+ROOT = Path(__file__).resolve().parents[1]
+INPUTS = "message_id user_id conversation_type group_id business_id sender_user_id created_at message_text media_type media_id forwarded_count".split()
+
+
 class DataLoader:
-    def __init__(self, dataset_dir: str = "dataset"):
-        self.dataset_dir = dataset_dir
-        self.users = self._load_csv("users.csv", index_col="user_id")
-        self.groups = self._load_csv("groups.csv", index_col="group_id")
-        self.group_members = self._load_csv("group_members.csv")
-        self.business_accounts = self._load_csv("business_accounts.csv", index_col="business_id")
-        self.user_business_history = self._load_csv("user_business_history.csv")
-        self.daily_notification_summary = self._load_csv("daily_notification_summary.csv")
-        self.message_history = self._load_csv("message_history.csv", index_col="message_id")
-        self.message_events = self._load_csv("message_events.csv")
-        self.images = self._load_csv("images.csv", index_col="image_id")
-        self.voice_notes = self._load_csv("voice_notes.csv", index_col="voice_note_id")
-        self.sample_messages = self._load_csv("sample_messages.csv")
-        self.messages = self._load_csv("messages.csv")
+    """Read only participant inputs. Sample labels never enter this class."""
 
-    def _load_csv(self, filename: str, index_col=None) -> pd.DataFrame:
-        path = os.path.join(self.dataset_dir, filename)
-        if not os.path.exists(path):
-            raise FileNotFoundError(f"Missing required dataset file: {path}")
-        df = pd.read_csv(path)
-        
-        # Convert true/false strings to boolean
-        for col in df.columns:
-            if df[col].dtype == object:
-                # Need to fillna so lower() doesn't fail on numeric or nan
-                mask = df[col].notna() & df[col].apply(lambda x: isinstance(x, str))
-                if mask.any():
-                    str_vals = df.loc[mask, col].str.lower()
-                    if (str_vals.isin(['true', 'false'])).all():
-                        df[col] = df[col].map({'true': True, 'false': False, 'True': True, 'False': False})
+    def __init__(self, dataset_dir=ROOT / "dataset"):
+        self.root = Path(dataset_dir).resolve()
 
-        if index_col:
-            df.set_index(index_col, inplace=True)
-        return df
+        def read(name):
+            return pd.read_csv(self.root / f"{name}.csv", keep_default_na=False)
 
-    def get_user_group_membership(self, user_id: str, group_id: str) -> dict:
-        if self.group_members.empty:
-            return {}
-        subset = self.group_members[(self.group_members['user_id'] == user_id) & (self.group_members['group_id'] == group_id)]
-        if not subset.empty:
-            return subset.iloc[0].to_dict()
-        return {}
+        def keyed(name, *keys):
+            frame = read(name)
+            indexed = frame.set_index(list(keys))
+            if not indexed.index.is_unique:
+                raise ValueError(f"Duplicate key in {name}")
+            return indexed.to_dict("index")
 
-    def get_user_business_history(self, user_id: str, business_id: str) -> dict:
-        if self.user_business_history.empty:
-            return {}
-        subset = self.user_business_history[(self.user_business_history['user_id'] == user_id) & (self.user_business_history['business_id'] == business_id)]
-        if not subset.empty:
-            return subset.iloc[0].to_dict()
-        return {}
+        self.users = keyed("users", "user_id")
+        self.groups = keyed("groups", "group_id")
+        self.members = keyed("group_members", "user_id", "group_id")
+        self.businesses = keyed("business_accounts", "business_id")
+        self.relationships = keyed("user_business_history", "user_id", "business_id")
+        self.daily = keyed("daily_notification_summary", "user_id", "date")
+        self.files = {
+            "image": keyed("images", "image_id"),
+            "voice": keyed("voice_notes", "voice_note_id"),
+        }
+        self.messages = read("messages")[INPUTS]
+        if not self.messages.message_id.is_unique or (self.messages.message_id == "").any():
+            raise ValueError("Missing or duplicate input IDs")
+        history = (
+            read("message_history")
+            .merge(read("message_events"), on=["user_id", "message_id"], how="left", validate="1:1")
+            .fillna(0)
+        )
+        self.history = {}
+        for row in history.sort_values("created_at", ascending=False).to_dict("records"):
+            self.history.setdefault(self.key(row), []).append(row)
+
+    @staticmethod
+    def key(row):
+        field = {"personal": "sender_user_id", "group": "group_id", "business": "business_id"}
+        kind = row["conversation_type"]
+        return row["user_id"], kind, row.get(field[kind], "")
+
+    def previous(self, row):
+        key = self.key(row)
+        if not key[-1]:
+            return []
+        return [r for r in self.history.get(key, []) if r["created_at"] < row["created_at"]]
+
+    def media_path(self, row):
+        entry = self.files[row["media_type"]].get(row["media_id"])
+        if not entry:
+            raise FileNotFoundError("Unknown media ID")
+        path = (self.root / entry["file_path"]).resolve()
+        if not path.is_relative_to(self.root / "media") or not path.is_file():
+            raise FileNotFoundError("Missing media")
+        return path

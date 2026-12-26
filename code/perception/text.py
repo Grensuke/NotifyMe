@@ -6,5 +6,5 @@ def process_text(message_text: str) -> dict:
     return {
         "text": message_text,
         "media_type": "text",
-        "category": "unknown", # default
+        "category": "unknown",  # default
     }

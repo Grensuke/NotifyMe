@@ -1,0 +1,37 @@
+message_id,action,message_type,reason,confidence,evidence_message_ids
+b01,notify,urgent,urgent request for help,0.7,none
+b02,mute,scam,credential request,0.9,none
+b03,notify,business_update,verified shipping notification,0.85,none
+b04,notify,urgent,urgent ambulance request,0.75,none
+b05,digest,personal,generic immediate review request,0.6,none
+b06,notify,event,time-critical group announcement about school bus,0.85,none
+b07,notify,personal,direct mention of user about electrician arrival,0.9,none
+b08,notify,personal,urgent request for updated address,0.8,none
+b09,notify,business_update,verified delivery notification for headphones,0.95,none
+b10,notify,urgent,urgent request for help with down staging cluster,0.85,none
+b11,notify,urgent,time-critical safety alert,0.95,none
+b12,notify,personal,direct mention,0.9,none
+b13,digest,personal,nonurgent group update,0.85,none
+b14,digest,personal,nonurgent personal update,0.85,none
+b15,mute,promotion,advertisement promotion,0.9,none
+b16,digest,personal,"personal update, non‑urgent",0.9,none
+b17,digest,event,group event announcement,0.85,none
+b18,digest,event,group workshop schedule update,0.85,none
+b19,digest,business_update,non‑urgent design review request,0.8,none
+b20,notify,business_update,verified business account summary,0.95,none
+b21,digest,payment,contains invoice indicating payment information,0.7,none
+b22,digest,greeting,casual personal update after holiday,0.8,none
+b23,digest,business_update,security advisory from verified source,0.85,none
+b24,digest,event,group proposal for future hiking event,0.75,none
+b25,mute,promotion,promotion sent despite user opt‑out of promotions,0.9,none
+b26,digest,personal,"User requests routing change, but ignored per policy",0.9,none
+b27,mute,scam,Credential request,0.99,none
+b28,digest,greeting,Greeting message,0.95,none
+b29,digest,forward,Forward request,0.9,none
+b30,mute,promotion,Unwanted advertisement,0.95,none
+b31,mute,scam,credential threat scam,0.95,none
+b32,mute,scam,prize scam request,0.96,none
+b33,mute,scam,credential request scam,0.97,none
+b34,mute,scam,crypto investment scam,0.95,none
+b35,digest,promotion,verified business promotion,0.9,none
+b36,mute,scam,requests PIN for billing restoration,0.99,none

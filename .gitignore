@@ -32,3 +32,14 @@ test_dataset/
 # OS specific
 .DS_Store
 Thumbs.db
+.venv/
+.pytest_cache/
+*.zip
+interview_qa.md
+node_modules/
+.runtime/
+*.sqlite3*
+benchmarks/runs/
+NotifyMe.html
+frontend/public/demo.json
+.ruff_cache/

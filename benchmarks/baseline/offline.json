@@ -1,0 +1,70 @@
+{
+  "n": 36,
+  "accuracy": 0.9444444444444444,
+  "type_accuracy": 0.9166666666666666,
+  "macro_f1": 0.9453734671125975,
+  "classes": {
+    "notify": {
+      "precision": 1.0,
+      "recall": 0.9166666666666666,
+      "f1-score": 0.9565217391304348,
+      "support": 12.0
+    },
+    "digest": {
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "f1-score": 0.9230769230769231,
+      "support": 12.0
+    },
+    "mute": {
+      "precision": 1.0,
+      "recall": 0.9166666666666666,
+      "f1-score": 0.9565217391304348,
+      "support": 12.0
+    }
+  },
+  "confusion_order": [
+    "notify",
+    "digest",
+    "mute"
+  ],
+  "confusion": [
+    [
+      11,
+      1,
+      0
+    ],
+    [
+      0,
+      12,
+      0
+    ],
+    [
+      0,
+      1,
+      11
+    ]
+  ],
+  "critical_errors": [],
+  "action_errors": [
+    "b06",
+    "b34"
+  ],
+  "scams_muted": 6,
+  "scams_total": 7,
+  "mode": "offline",
+  "context": "dataset",
+  "sources": {
+    "rule": 18,
+    "local": 18
+  },
+  "seconds": 0.1352,
+  "calls": 0,
+  "tokens": 0,
+  "estimated_usd": 0.0,
+  "latency_ms_mean_p95": [
+    3.731,
+    7.291
+  ],
+  "scenarios_sha256": "d71ffc154356e5105a3d9441a735ac2054ca5529d1fd2e01a435ab8d612b8b67"
+}

@@ -1,0 +1,12 @@
+services:
+  notifyme:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - history:/app/.runtime
+    environment:
+      NOTIFYME_LIVE: ${NOTIFYME_LIVE:-0}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+volumes:
+  history:

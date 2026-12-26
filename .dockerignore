@@ -1,0 +1,12 @@
+.git
+.env*
+.venv
+.runtime
+**/__pycache__
+**/node_modules
+**/dist
+*.zip
+NotifyMe.html
+frontend/public/demo.json
+benchmarks/runs
+interview_qa.md

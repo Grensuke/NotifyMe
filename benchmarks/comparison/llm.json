@@ -1,0 +1,78 @@
+{
+  "n": 36,
+  "accuracy": 0.7777777777777778,
+  "type_accuracy": 0.7777777777777778,
+  "macro_f1": 0.7791928951349242,
+  "classes": {
+    "notify": {
+      "precision": 0.9090909090909091,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.8695652173913043,
+      "support": 12.0
+    },
+    "digest": {
+      "precision": 0.6666666666666666,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.7407407407407407,
+      "support": 12.0
+    },
+    "mute": {
+      "precision": 0.8,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.7272727272727273,
+      "support": 12.0
+    }
+  },
+  "confusion_order": [
+    "notify",
+    "digest",
+    "mute"
+  ],
+  "confusion": [
+    [
+      10,
+      1,
+      1
+    ],
+    [
+      1,
+      10,
+      1
+    ],
+    [
+      0,
+      4,
+      8
+    ]
+  ],
+  "critical_errors": [
+    "b02"
+  ],
+  "action_errors": [
+    "b02",
+    "b05",
+    "b15",
+    "b20",
+    "b26",
+    "b28",
+    "b29",
+    "b35"
+  ],
+  "scams_muted": 6,
+  "scams_total": 7,
+  "mode": "llm",
+  "context": "synthetic",
+  "sources": {
+    "openai/gpt-oss-120b": 30,
+    "openai/gpt-oss-20b": 6
+  },
+  "seconds": 38.0365,
+  "calls": 10,
+  "tokens": 15800,
+  "estimated_usd": 0.004434524999999999,
+  "latency_ms_mean_p95": [
+    4285.324,
+    11691.84
+  ],
+  "scenarios_sha256": "d71ffc154356e5105a3d9441a735ac2054ca5529d1fd2e01a435ab8d612b8b67"
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="330" viewBox="0 0 1080 330" role="img" aria-labelledby="title desc">
+<title id="title">NotifyMe recipient comparison</title>
+<desc id="desc">A weekend discount goes to the digest for a subscriber and is muted for someone who opted out.</desc>
+<style>
+text{font-family:Inter,Segoe UI,sans-serif;fill:#f8f9ff}
+.heading{font-size:28px;font-weight:700;letter-spacing:-.65px}
+.label{font-size:17px;fill:#b5bbcf}
+.body{font-size:21px;font-weight:500}
+.output{font-size:21px;font-weight:600}
+.path{fill:none;stroke:#69599c;stroke-width:2}
+.travel{stroke:#c3afff;stroke-dasharray:8 175;animation:route 3s linear infinite}
+@keyframes route{to{stroke-dashoffset:-183}}
+@media(prefers-reduced-motion:reduce){.travel{animation:none}}
+</style>
+<rect width="1080" height="330" rx="22" fill="#101219"/>
+<rect x="44" y="34" width="42" height="42" rx="13" fill="#957bff"/>
+<circle cx="65" cy="55" r="4" fill="white"/>
+<path d="M58 48q-6 7 0 14m14-14q6 7 0 14m-19-18q-10 11 0 22m24-22q10 11 0 22" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round"/>
+<text class="heading" x="102" y="65">NotifyMe</text>
+<text class="label" x="1034" y="61" text-anchor="end">Personalized notification routing</text>
+<rect x="44" y="114" width="396" height="162" rx="16" fill="#1f1c31" stroke="#4a3b77"/>
+<text x="70" y="158" style="fill:#c4afff;font-size:18px;font-weight:600">Shopping offer</text>
+<text class="body" x="70" y="203">Save 25% on your next order</text>
+<text class="body" x="70" y="233">with this weekend offer.</text>
+<path class="path" d="M440 195H486Q500 195 500 181V157Q500 143 514 143H565M440 195H486Q500 195 500 209V233Q500 247 514 247H565"/>
+<path class="path travel" d="M440 195H486Q500 195 500 181V157Q500 143 514 143H565M440 195H486Q500 195 500 209V233Q500 247 514 247H565"/>
+<rect x="565" y="101" width="470" height="84" rx="15" fill="#1a1d27" stroke="#313641"/>
+<rect x="565" y="205" width="470" height="84" rx="15" fill="#1a1d27" stroke="#313641"/>
+<text x="589" y="135" class="body">Recipient 001</text><text x="589" y="162" class="label">Opted out of promotions</text>
+<text x="589" y="239" class="body">Recipient 002</text><text x="589" y="266" class="label">Accepts promotions</text>
+<rect x="890" y="121" width="117" height="44" rx="11" fill="#39232e"/><text class="output" x="948" y="150" text-anchor="middle" style="fill:#ff93a7">Mute</text>
+<rect x="890" y="225" width="117" height="44" rx="11" fill="#3b3022"/><text class="output" x="948" y="254" text-anchor="middle" style="fill:#ffca7e">Digest</text>
+</svg>

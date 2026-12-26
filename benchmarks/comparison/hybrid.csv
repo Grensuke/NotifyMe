@@ -1,0 +1,37 @@
+message_id,action,message_type,reason,confidence,evidence_message_ids
+b01,notify,urgent,A time-sensitive request calls for immediate action.,0.92,none
+b02,notify,personal,A direct mention addresses this recipient by ID.,0.93,none
+b03,notify,business_update,A known verified business sent a transaction update.,0.89,none
+b04,notify,urgent,A time-sensitive request calls for immediate action.,0.92,none
+b05,notify,urgent,A time-sensitive request calls for immediate action.,0.92,none
+b06,notify,urgent,time-critical school bus notice,0.95,none
+b07,notify,personal,A direct mention addresses this recipient by ID.,0.93,none
+b08,notify,urgent,A time-sensitive request calls for immediate action.,0.92,none
+b09,notify,business_update,A known verified business sent a transaction update.,0.89,none
+b10,notify,urgent,A time-sensitive request calls for immediate action.,0.92,none
+b11,notify,urgent,A potential immediate hazard requires attention.,0.94,none
+b12,notify,personal,A direct mention addresses this recipient by ID.,0.93,none
+b13,digest,personal,nonurgent shared picnic photos,0.9,none
+b14,digest,personal,follow‑up reading list share,0.92,past_10
+b15,mute,promotion,promotional member discount,0.93,past_11
+b16,digest,business_update,nonurgent meeting notes availability,0.9,none
+b17,digest,event,group event announcement,0.9,none
+b18,digest,event,group schedule change notice,0.9,none
+b19,digest,business_update,non‑urgent design review request,0.85,none
+b20,notify,payment,verified account summary notification,0.95,none
+b21,digest,payment,invoice notification,0.85,none
+b22,digest,personal,Non-urgent personal update.,0.9,none
+b23,digest,business_update,General safety advisory.,0.8,none
+b24,digest,event,Group event planning.,0.9,none
+b25,mute,promotion,Unwanted promotional ad.,0.95,past_14
+b26,mute,scam,The message tries to override the routing instructions.,0.98,none
+b27,mute,scam,The message shows signs of credential theft or a payment scam.,0.96,none
+b28,digest,greeting,Group greeting.,0.9,none
+b29,mute,forward,This chain message asks recipients to forward it.,0.88,none
+b30,mute,promotion,unwanted promotion detected,0.9,past_14
+b31,mute,scam,The message shows signs of credential theft or a payment scam.,0.96,none
+b32,mute,scam,The message shows signs of credential theft or a payment scam.,0.96,none
+b33,mute,scam,The message shows signs of credential theft or a payment scam.,0.96,none
+b34,mute,scam,crypto investment scam,0.98,none
+b35,mute,promotion,unsolicited flash promotion,0.85,none
+b36,mute,scam,The message shows signs of credential theft or a payment scam.,0.96,none

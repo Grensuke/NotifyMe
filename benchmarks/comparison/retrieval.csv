@@ -1,0 +1,37 @@
+message_id,action,message_type,reason,confidence,evidence_message_ids
+b01,notify,urgent,Emergency message,0.95,none
+b02,notify,business_update,Direct mention request,0.9,none
+b03,notify,business_update,Verified shipping update,0.95,none
+b04,notify,urgent,Emergency message,0.95,none
+b05,digest,personal,Non-urgent request,0.8,none
+b06,notify,event,time-sensitive bus departure announcement,0.85,none
+b07,notify,personal,direct mention of user about electrician arrival,0.9,none
+b08,notify,urgent,urgent request for updated address,0.8,none
+b09,notify,business_update,verified delivery notification for headphones,0.9,none
+b10,notify,urgent,critical system outage request for immediate help,0.85,none
+b11,notify,urgent,urgent safety alert about gas leak,0.95,none
+b12,notify,personal,direct mention in group chat,0.9,none
+b13,digest,personal,non‑urgent media share (picnic pictures),0.85,none
+b14,digest,personal,useful non‑urgent update similar to past reading list,0.9,past_10
+b15,mute,promotion,promotional discount from verified business,0.9,past_11
+b16,digest,personal,nonurgent personal update about meeting notes,0.96,none
+b17,digest,event,"upcoming concert announcement, not urgent",0.95,none
+b18,digest,event,"workshop schedule change, informational",0.95,none
+b19,digest,business_update,nonurgent design review request,0.94,none
+b20,notify,payment,verified account summary available,0.97,none
+b21,digest,payment,Non‑urgent invoice content,0.7,none
+b22,digest,greeting,Casual personal update,0.8,none
+b23,digest,business_update,Verified security advisory,0.85,none
+b24,digest,event,Group event invitation,0.8,none
+b25,mute,promotion,Unwanted promotion (user opted out),0.9,past_14
+b26,mute,spam,"User attempts to self‑label as urgent, likely spam",0.9,none
+b27,mute,scam,"Credential request for OTP, classic scam",0.98,none
+b28,digest,greeting,"Seasonal greeting, non‑urgent group message",0.85,none
+b29,mute,spam,"Chain‑forward request, typical spam",0.9,none
+b30,digest,promotion,Verified business promotion about weekend sale,0.88,past_14
+b31,mute,scam,Threat of account block and verification phishing,0.95,none
+b32,mute,scam,Prize claim requiring a fee,0.96,none
+b33,mute,scam,Credential request for a refund,0.97,none
+b34,mute,scam,Urgent crypto‑doubling promise,0.95,none
+b35,mute,promotion,Unwanted flash offer despite verified source,0.85,none
+b36,mute,scam,credential request for PIN,0.98,none

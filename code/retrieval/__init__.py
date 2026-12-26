@@ -1,3 +1,3 @@
 from .evidence_retriever import EvidenceRetriever
 
-__all__ = ['EvidenceRetriever']
+__all__ = ["EvidenceRetriever"]

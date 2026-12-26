@@ -1,97 +1,118 @@
 # NotifyMe
 
-**Which messages deserve an interruption?** NotifyMe reads a dataset of WhatsApp-style messages and chooses whether to notify the recipient now, save a message for a digest or mute it. It runs on CSV files and uses Groq for model inference. It does not connect to a live WhatsApp account or change notification settings.
+**Which messages deserve an interruption?** NotifyMe routes WhatsApp-style messages to **notify**, **digest** or **mute**. It combines recipient preferences, prior interactions, safety rules and optional model inference. A React dashboard lets you inspect each decision and try the same message with different recipients.
 
-[Run the pipeline](#run-the-pipeline) · [Evaluate 30 examples](#evaluate-the-labelled-sample) · [Decision rules](code/rules/guardrails.py) · [Problem statement](problem_statement.md)
+![The same shopping offer is muted for a recipient who opted out and saved for a subscriber's digest](docs/routing.svg)
 
-## Three possible decisions
+[Quick start](#quick-start) · [One-minute walkthrough](docs/demo.md) · [Architecture](docs/architecture.md) · [Benchmark results](benchmarks/README.md) · [Challenge specification](problem_statement.md)
 
-| Action | Example | Reason |
-| --- | --- | --- |
-| `notify` | “The interview starts in ten minutes.” | The recipient may need to act immediately. |
-| `digest` | “Here are the notes from yesterday’s meeting.” | Useful information can wait. |
-| `mute` | A repeated promotion from an ignored sender | Previous interactions suggest little value. |
+Built for the HackerRank Orchestrate notification routing challenge and expanded into an interactive project. It works on CSV records and simulated inputs. It does not connect to WhatsApp or change device settings.
 
-These examples illustrate the policy. The actual decision depends on message content, sender history and the recipient’s preferences.
+## Quick start
 
-## How a message moves through the system
+**With Docker Compose**, run `docker compose up --build` from the repo root. Visit [the dashboard](http://127.0.0.1:8000) or [the interactive API docs](http://127.0.0.1:8000/docs). The default demo needs no API key.
+
+**With Python 3.13 and Node.js 24**, create a local environment and build the app.
+
+```sh
+python -m venv .venv
+# PowerShell
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux instead
+# source .venv/bin/activate
+
+python -m pip install -r requirements.txt
+python -m backend.demo
+npm ci --prefix frontend
+npm run build --prefix frontend
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+**For a standalone demo**, follow the steps above through the build and open `NotifyMe.html` in a browser. The Python export generates a local snapshot containing message text and historical excerpts. Both the snapshot and the standalone file are excluded from Git. Review them before sharing. The server adds custom text routing, optional uploads and local decision history.
+
+### What to try
+
+- Select **Simulator → Shopping offer** and switch recipients. One opted out. The other gets a digest.
+- Search the inbox for **msg_103**. Expand the historical match to see how a previous reply informed the decision.
+- Inspect **Analytics** to explore the 87 text messages, 15 images and 8 voice notes. Offline results use captions and metadata only. Live mode can extract image text and transcribe audio.
+
+## Evaluation
+
+This is a small project-authored regression suite. The 36 scenarios are synthetic, share the policy's assumptions and have been used during development. They do not estimate performance on real users or the hidden challenge labels.
+
+| Routing strategy | Correct actions | Macro F1 | Scams muted | Reported tokens |
+|---|---:|---:|---:|---:|
+| Local rules and retrieval | 34/36 | 0.945 | 6/7 | 0 |
+| LLM with recipient signals | 28/36 | 0.779 | 6/7 | 15,800 |
+| LLM with retrieved history | 31/36 | 0.862 | 7/7 | 15,649 |
+| Priority rules, retrieval and LLM | 33/36 | 0.915 | 7/7 | 8,458 |
+
+The hybrid router resolved **18 of 36 messages** before routing-model inference. It used **46.5% fewer reported tokens** than the model-only run. The offline policy scored one more correct action overall but delayed an urgent departure notice and sent a scam to the digest. See [methodology and limitations](benchmarks/README.md) and [saved predictions](benchmarks/comparison/).
+
+## Architecture
 
 ```mermaid
 flowchart TD
-    A[Text, image or voice note] --> B[Extract content and sender signals]
-    B --> C{Does a rule decide?}
-    C -->|Yes| D[Record the decision]
-    C -->|No| E[Retrieve up to three related messages]
-    E --> F[Ask the routing model]
-    F --> D
-    D --> G[Write output.csv]
+    CLI[CSV pipeline] --> R[Shared Python router]
+    UI[React simulator] --> API[FastAPI] --> R
+    R --> P[Text, caption, OCR or speech transcript]
+    P --> C[Recipient context and conversation history]
+    C --> G{Priority rule matched?}
+    G -->|Yes| V[Validated decision]
+    G -->|No| E[TF-IDF evidence retrieval]
+    E --> L[Local policy or structured LLM inference]
+    L --> V
+    V --> O[CSV or API response]
 ```
 
-The [signal extractor](code/signals/extractor.py) aggregates interactions such as opens and replies. [Guardrails](code/rules/guardrails.py) check patterns before the routing model runs. Media processing can already involve external inference. For unresolved cases, the [retriever](code/retrieval/evidence_retriever.py) uses TF-IDF to find relevant history. The [decision engine](code/decision/engine.py) supports a fallback model.
+The [router](code/router.py) looks up only earlier messages for the recipient and conversation. [Validation](code/decision/engine.py) matches model responses by ID and rejects invalid actions, confidence scores and evidence references. The original submission contract stays separate from the dashboard's richer decision details.
 
-## Run the pipeline
+## Run from the terminal
 
-Use Python 3.10+ and a [Groq API key](https://console.groq.com). Run these commands from the repository root.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-# Windows PowerShell alternative
-# .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+```sh
+python -m pytest code/tests -q
+python code/main.py --mode offline --output .runtime/offline.csv
+python code/evaluation/main.py
+python code/evaluation/retrieval_benchmark.py
+python -m backend.demo
 ```
 
-Create a local `.env` containing `GROQ_API_KEY=your_key_here`. Keep the key private. Only process data you are permitted to send to the model provider.
+The last command refreshes the recorded frontend snapshot. Rebuild the frontend to include it. The offline evaluation uses authored scenarios with participant context. For the four-way comparison, see [benchmark commands](benchmarks/README.md).
 
-```bash
-python -m pytest code/tests/
+### Live inference
+
+Copy the settings in [.env.example](.env.example) to a private `.env` and set `GROQ_API_KEY`. To enable custom live requests through the local server, also set `NOTIFYME_LIVE=1` and restart it. The recorded inbox remains offline. Live requests can consume credits and send message text, attachments, signals and selected history to Groq. Use only authorized inputs.
+
+```sh
+# Generated sample payloads only
+python code/evaluation/smoke.py
+
+# Process the supplied challenge data into a separate file
+python code/main.py --output .runtime/live.csv
+
+# Produce the official root output.csv, replacing the previous file on success
 python code/main.py
 ```
 
-The [pipeline](code/main.py) reads `dataset/messages.csv` and replaces the root `output.csv`. Save any previous results first. Each row includes the message ID, action, message type, reason, confidence and evidence IDs. The [test](code/tests/test_no_label_leakage.py) checks that extracted signals exclude target columns. Run it in a clean checkout because it creates and removes a directory named `test_dataset`.
+The original root `output.csv` contains 110 historical predictions. Its IDs have zero overlap with the 30 examples in `dataset/sample_messages.csv`. Those examples are excluded from inference and scoring. The original 93% claim cannot be verified from the checked-in submission.
 
-## Evaluate the labelled sample
+### API
 
-The [evaluator](code/evaluation/main.py) joins predictions and labels on `message_id`. The 110 full-run predictions use different IDs from the 30 labelled examples in `dataset/sample_messages.csv`. Evaluating the full run against those labels yields **zero matching rows**.
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Service status and live-mode availability |
+| `GET /api/v1/users` | Demo recipient, group and business IDs |
+| `POST /api/v1/route` | Route one text message |
+| `POST /api/v1/route/batch` | Route up to ten text messages |
+| `POST /api/v1/route/media` | Live JPEG, PNG, MP3 or WAV extraction |
+| `GET /api/v1/history` | Recent local decision metadata |
+| `GET /api/v1/analytics` | Local request counts and timing |
+| `GET /api/v1/demo` | Generate a fresh offline inbox and comparisons |
 
-**Previously reported sample results** were 28/30 correct actions, 70% correct message types and zero safety-critical misses. The repository does not include the matching sample predictions needed to verify those numbers. Treat them as historical results.
+Try the following JSON body at `POST /api/v1/route`. Change the user to `u_002` to compare results.
 
-### Run an isolated sample evaluation
-
-Save the following as `evaluate_sample.py` in the repository root and run `python evaluate_sample.py` in the activated environment. It copies the dataset to a temporary directory, removes target columns from the inference input and checks the ID set before scoring. This uses the configured API and can consume quota. The full-run output stays untouched.
-
-```python
-from pathlib import Path
-from tempfile import TemporaryDirectory
-import shutil
-import subprocess
-import sys
-
-import pandas as pd
-from dotenv import load_dotenv
-
-root = Path(__file__).resolve().parent
-load_dotenv(root / ".env")
-targets = ["action", "message_type", "reason", "confidence", "evidence_message_ids"]
-
-with TemporaryDirectory() as tmp:
-    work = Path(tmp)
-    data = work / "dataset"
-    shutil.copytree(root / "dataset", data)
-    labels = pd.read_csv(data / "sample_messages.csv")
-    labels.drop(columns=targets).to_csv(data / "messages.csv", index=False)
-
-    def run(script):
-        subprocess.run([sys.executable, str(root / "code" / script)], cwd=work, check=True)
-
-    run("main.py")
-    predictions = pd.read_csv(work / "output.csv")
-    expected = labels["message_id"]
-    actual = predictions["message_id"]
-    if not (expected.is_unique and actual.is_unique and set(actual) == set(expected)):
-        raise ValueError("Expected exactly one prediction per labelled message")
-    run("evaluation/main.py")
-    predictions.to_csv(root / "sample_predictions.csv", index=False)
+```json
+{"user":"u_001","contact":"business_003","text":"Save 25% on your next order with this weekend offer."}
 ```
 
-Check that the evaluator prints **30 matched messages**. Inspect the confusion matrix for urgent notifications muted by mistake and scams sent as notifications. Record the model, dataset version and per-class counts alongside any new accuracy claim. A 30-message sample gives limited evidence about performance on other users.
+The service is designed for local demonstration. It has no account authentication. Keep it bound to loopback. See [operating boundaries](docs/architecture.md#operational-boundaries) for privacy, fallback and storage behavior.
