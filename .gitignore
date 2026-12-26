@@ -38,6 +38,7 @@ Thumbs.db
 *.zip
 interview_qa.md
 node_modules/
+dist/
 .runtime/
 *.sqlite3*
 benchmarks/runs/
