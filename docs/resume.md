@@ -17,4 +17,10 @@ For backend roles, lead with the API and mention the validated batch responses, 
 - [Safety, privacy and failure cases](architecture.md)
 - [Automated tests](../code/tests/)
 
+## Interview introduction
+
+“If I mute a busy group, how do I still catch messages addressed to me? That’s one problem I tackled with NotifyMe. The router checks safety and priority rules, then retrieves earlier messages from the same conversation when needed. I built a React view where you can compare two recipients and trace a decision back to a past reply. On 36 synthetic cases the hybrid router used about 46% fewer tokens than the model-only version, but the offline policy got one more action right than the hybrid. I’d want a separately labelled test set before recommending either for real users.”
+
+For a short demo, use the [fictional inbox walkthrough](demo.md#fictional-portfolio-demo). For a technical follow-up, show the [recorded results](../benchmarks/comparison/) and explain one missed case.
+
 Describe NotifyMe as an offline challenge project with opt-in live model inference. Avoid claiming deployment to WhatsApp, verified real-world accuracy, millions of users or guaranteed scam prevention.

@@ -4,7 +4,7 @@
 
 ![The same shopping offer is muted for a recipient who opted out and saved for a subscriber's digest](docs/routing.svg)
 
-[Quick start](#quick-start) · [One-minute walkthrough](docs/demo.md) · [Architecture](docs/architecture.md) · [Benchmark results](benchmarks/README.md) · [Challenge specification](problem_statement.md)
+[Quick start](#quick-start) · [Portfolio demo](#portfolio-demo) · [One-minute walkthrough](docs/demo.md) · [Architecture](docs/architecture.md) · [Benchmark results](benchmarks/README.md) · [Challenge specification](problem_statement.md)
 
 Built for the HackerRank Orchestrate notification routing challenge and expanded into an interactive project. It works on CSV records and simulated inputs. It does not connect to WhatsApp or change device settings.
 
@@ -36,6 +36,23 @@ python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 - Bookmark a message and open **Saved**. The browser remembers saved and read message IDs and your theme choice. The inbox covers multiple recipients in the recorded dataset.
 - Select **Compare → Shopping offer** to see the same offer muted for one recipient and queued for the other. On the server, **Custom** compares your text for both recipients. Live attachments are routed for one selected recipient.
 - Open **Analytics** with the chart icon to explore 87 text messages, 15 images and 8 voice notes. Offline results use captions and metadata only. Live mode can extract image text and transcribe audio.
+
+## Portfolio demo
+
+For a job application, use the fictional inbox. After installing the Python and frontend dependencies above, run these commands from the project root.
+
+```sh
+npm run build:web --prefix frontend
+python -m backend.portfolio
+```
+
+Open `.runtime/portfolio/index.html` locally or serve that single file on a static host. The build runs the offline router over eight fictional messages, one earlier conversation and four two-recipient comparisons. The page embeds those results and works without FastAPI or a provider account. Custom submissions and uploads require the local server.
+
+Keep `frontend/dist`, `NotifyMe.html` and `frontend/public/demo.json` private when using this export. They can contain challenge messages and history.
+
+### Verify the container
+
+With Docker running and live mode disabled, run `docker compose up --build --wait`, then `python scripts/check_demo.py`. The check loads the frontend assets and 110 records, compares two recipients and verifies that SQLite recorded both synthetic decisions. It adds two history entries. Run `docker compose down` when finished. GitHub Actions runs the same check on pushes and pull requests.
 
 ## Evaluation
 
