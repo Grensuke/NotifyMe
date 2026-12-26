@@ -39,3 +39,40 @@ jobs:
         run: docker compose logs --tail=60
       - if: always()
         run: docker compose down
+      - name: Stage only the fictional standalone page
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir pages
+          cp .runtime/portfolio/index.html pages/index.html
+          node --input-type=module <<'JS'
+          import { readFileSync } from "node:fs";
+          import assert from "node:assert/strict";
+          const html = readFileSync("pages/index.html", "utf8");
+          const data = JSON.parse(html.split('id="snapshot">')[1].split("</script>")[0]);
+          assert.equal(data.fictional, true);
+          assert.equal(data.messages.length, 8);
+          assert.equal(data.examples.length, 4);
+          for (const row of [...data.messages, ...data.examples.flatMap(e => e.results)]) {
+            assert.match(row.message_id, /^(story_\d+|sample-u_00[12])$/);
+            assert.ok(row.evidence.every(item => item.message_id === "prior_pickup"));
+          }
+          JS
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: pages
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: notifyme-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
