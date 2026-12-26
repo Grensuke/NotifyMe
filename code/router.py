@@ -4,7 +4,7 @@ from time import perf_counter
 
 from decision import DecisionEngine
 from groq import APIError, Groq
-from perception import process_audio, process_image, process_text
+from perception import process_audio, process_image
 from PIL import Image
 from retrieval import EvidenceRetriever
 from rules import apply_guardrails
@@ -35,7 +35,7 @@ class Router:
         for row in messages:
             start = perf_counter()
             key = row["message_id"]
-            text = process_text(row.get("message_text", ""))["text"].strip()
+            text = row.get("message_text", "").strip()
             category, media_status = "unknown", "text"
             media = row.get("media_type")
             if media:
